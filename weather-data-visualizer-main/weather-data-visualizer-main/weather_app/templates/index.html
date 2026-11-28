@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7fb">
+    <meta name="description" content="A local-first weather dashboard for exploring, validating, and visualizing weather CSV data.">
+    <title>Weather Studio — Weather data, clearly.</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  </head>
+  <body>
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/" aria-label="Weather Studio home">
+        <span class="brand-mark" aria-hidden="true">☼</span>
+        <span>weather<span class="brand-light">studio</span><small>PERSONAL CLIMATE DESK</small></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="primary-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#overview" data-section="overview" aria-label="Overview"><span class="nav-icon" aria-hidden="true">◫</span> Overview</a>
+        <a class="nav-link" href="#records" data-section="records" aria-label="Weather records"><span class="nav-icon" aria-hidden="true">▤</span> Weather records</a>
+        <a class="nav-link" href="#insights" data-section="insights" aria-label="Insights"><span class="nav-icon" aria-hidden="true">⌁</span> Insights</a>
+        <a class="nav-link" href="#data-tools" data-section="data-tools" aria-label="Import and export"><span class="nav-icon" aria-hidden="true">⇧</span> Import &amp; export</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="local-card"><span class="local-dot"></span><span><strong>Private by design</strong><small>Data stays on this device</small></span></div>
+        <div class="profile"><div class="avatar">W</div><span><strong>Weather workspace</strong><small>Local project</small></span><span class="profile-dots">···</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobile-menu" aria-label="Toggle navigation">☰</button>
+        <div class="breadcrumbs">Workspace <span>/</span> <strong>Overview</strong></div>
+        <div class="top-actions">
+          <span class="today-label" id="today-label"></span>
+          <button class="button button-outline" id="export-quick"><span aria-hidden="true">↧</span> Export report</button>
+          <button class="button button-primary" id="add-record-top"><span aria-hidden="true">＋</span> Add record</button>
+        </div>
+      </header>
+
+      <div class="page-wrap">
+        <section class="page-heading" id="overview">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR LOCAL WEATHER WORKSPACE</div>
+            <h1>Weather, at a glance.</h1>
+            <p>A clearer picture of the skies around you. Explore, compare, and make sense of your data.</p>
+          </div>
+          <label class="period-control">Show
+            <select id="period-select" aria-label="Select date range">
+              <option value="30d">Last 30 days</option>
+              <option value="7d">Last 7 days</option>
+              <option value="90d">Last 90 days</option>
+              <option value="all">All time</option>
+            </select>
+          </label>
+        </section>
+
+        <div id="storage-notice" class="notice notice-info" role="status" hidden></div>
+        <div id="app-error" class="notice notice-error" role="alert" hidden></div>
+
+        <section class="metric-grid" aria-label="Weather summary">
+          <article class="metric-card"><div class="metric-label">AVERAGE TEMPERATURE <span class="metric-icon warm">☀</span></div><div class="metric-main"><span id="average-temp">—</span><span class="metric-unit">°C</span></div><div class="metric-foot"><span class="metric-note">Across selected dates</span><span class="metric-tag warm-tag" id="temp-trend">— trend</span></div></article>
+          <article class="metric-card"><div class="metric-label">TOTAL RAINFALL <span class="metric-icon rain">↘</span></div><div class="metric-main"><span id="total-rain">—</span><span class="metric-unit">mm</span></div><div class="metric-foot"><span class="metric-note" id="rainy-days">— rainy days</span><span class="metric-tag blue-tag">Precipitation</span></div></article>
+          <article class="metric-card"><div class="metric-label">WEATHER ENTRIES <span class="metric-icon entries">▤</span></div><div class="metric-main"><span id="record-count">—</span><span class="metric-unit">records</span></div><div class="metric-foot"><span class="metric-note">Your local dataset</span><span class="metric-tag green-tag">Up to date</span></div></article>
+          <article class="metric-card"><div class="metric-label">AVERAGE HUMIDITY <span class="metric-icon humidity">◌</span></div><div class="metric-main"><span id="average-humidity">—</span><span class="metric-unit">%</span></div><div class="metric-foot"><span class="metric-note">Relative humidity</span><span class="metric-tag violet-tag">Atmosphere</span></div></article>
+        </section>
+
+        <section class="chart-grid" id="insights">
+          <article class="panel chart-panel"><div class="panel-heading"><div><h2>Temperature trend</h2><p>Daily temperature readings over time</p></div><span class="chart-unit">°C</span></div><div class="chart-frame"><img id="temperature-chart" alt="Line chart showing temperatures over the selected date range"></div><div class="chart-legend"><span class="legend-dot temp-dot"></span> Temperature <span class="legend-period">Daily readings</span></div></article>
+          <article class="panel chart-panel"><div class="panel-heading"><div><h2>Rainfall</h2><p>Daily precipitation across your dataset</p></div><span class="chart-unit blue-unit">MM</span></div><div class="chart-frame"><img id="rainfall-chart" alt="Bar chart showing rainfall amounts over the selected date range"></div><div class="chart-legend"><span class="legend-dot rain-dot"></span> Rainfall <span class="legend-period">Daily readings</span></div></article>
+        </section>
+
+        <section class="lower-grid">
+          <article class="panel records-panel" id="records">
+            <div class="panel-heading records-heading"><div><h2>Recent weather records</h2><p>A closer look at your latest observations</p></div><a class="text-link" href="#records-table">View all records <span>→</span></a></div>
+            <div class="table-toolbar">
+              <label class="search-box"><span aria-hidden="true">⌕</span><input id="record-search" type="search" placeholder="Search city, date or condition…" aria-label="Search weather records"></label>
+              <select id="condition-filter" aria-label="Filter by condition"><option value="">All conditions</option><option>Clear</option><option>Cloudy</option><option>Rain</option><option>Storm</option><option>Snow</option><option>Fog</option><option>Windy</option></select>
+            </div>
+            <div class="table-scroll"><table id="records-table"><thead><tr><th>DATE</th><th>LOCATION</th><th>TEMPERATURE</th><th>RAINFALL</th><th>HUMIDITY</th><th>CONDITION</th></tr></thead><tbody id="records-body"></tbody></table></div>
+            <div class="table-pagination" id="table-pagination" hidden><span id="page-status"></span><div><button class="page-button" id="previous-page" type="button" aria-label="Previous records page">← Previous</button><button class="page-button" id="next-page" type="button" aria-label="Next records page">Next →</button></div></div>
+            <div class="table-footer"><span id="table-count">Loading records…</span><span>Saved locally · CSV + JSON</span></div>
+          </article>
+          <aside class="panel alerts-panel"><div class="panel-heading"><div><h2>Weather alerts</h2><p>Thresholds worth a second look</p></div><span class="alert-counter" id="alert-count">0</span></div><div id="alerts-list" class="alerts-list"></div><a class="alert-settings" href="#data-tools">About weather thresholds <span>↗</span></a></aside>
+        </section>
+
+        <section class="data-tools-section" id="data-tools">
+          <div class="section-title"><div><div class="eyebrow">KEEP YOUR WORKFLOW MOVING</div><h2>Bring data in. Take insights out.</h2><p>Import existing observations or export a ready-to-share report.</p></div></div>
+          <div class="tools-grid">
+            <article class="panel tool-card"><div class="tool-icon import-icon">⇧</div><h3>Import a weather dataset</h3><p>Upload a CSV and we'll validate every row. Valid entries are saved; any row issues are reported so you can correct them.</p><form id="import-form"><label class="file-drop" for="csv-file"><span class="file-icon">▤</span><span><strong>Choose a CSV file</strong><small>UTF-8 · up to 2 MB</small></span><input type="file" id="csv-file" name="file" accept=".csv,text/csv" required></label><button class="button button-primary full-button" type="submit" id="import-button">Validate &amp; import</button></form><div class="import-result" id="import-result" role="status" hidden></div><details class="schema-details"><summary>Required CSV columns</summary><code>date, city, temperature_c, rainfall_mm, humidity_pct, wind_speed_kmh, condition</code></details></article>
+            <article class="panel tool-card export-card"><div class="tool-icon export-icon">↧</div><h3>Export a weather report</h3><p>Download a clean summary for a presentation, or take your complete records to a spreadsheet.</p><div class="export-options"><a class="export-option" href="/api/export/md"><span class="format-icon md-icon">M↓</span><span><strong>Markdown summary</strong><small>Metrics, trends &amp; alerts</small></span><span class="download-arrow">↧</span></a><a class="export-option" href="/api/export/txt"><span class="format-icon txt-icon">T</span><span><strong>Plain-text report</strong><small>Simple and shareable</small></span><span class="download-arrow">↧</span></a><a class="export-option" href="/api/export/csv"><span class="format-icon csv-icon">▦</span><span><strong>Weather records CSV</strong><small>Your data, ready to analyze</small></span><span class="download-arrow">↧</span></a></div></article>
+          </div>
+        </section>
+        <footer class="page-footer"><span><span class="local-dot"></span> Local-first weather analytics</span><span>Weather Studio <span class="footer-divider">·</span> Built for your data, not someone else's cloud.</span></footer>
+      </div>
+    </main>
+
+    <dialog class="record-dialog" id="record-dialog" aria-labelledby="dialog-title">
+      <form id="record-form" novalidate>
+        <div class="dialog-heading"><div><div class="eyebrow">ADD TO YOUR DATASET</div><h2 id="dialog-title">New weather record</h2><p>Enter an observation. Your data stays right here.</p></div><button class="dialog-close" type="button" id="close-dialog" aria-label="Close dialog">×</button></div>
+        <div class="form-grid">
+          <label class="form-field">Date<input name="date" type="date" required></label>
+          <label class="form-field">City<input name="city" type="text" minlength="2" maxlength="49" placeholder="e.g. Portland" required></label>
+          <label class="form-field">Temperature <span>(°C)</span><input name="temperature_c" type="number" min="-80" max="60" step="0.1" placeholder="18.5" required></label>
+          <label class="form-field">Rainfall <span>(mm)</span><input name="rainfall_mm" type="number" min="0" max="500" step="0.1" placeholder="0" required></label>
+          <label class="form-field">Humidity <span>(%)</span><input name="humidity_pct" type="number" min="0" max="100" step="1" placeholder="64" required></label>
+          <label class="form-field">Wind speed <span>(km/h)</span><input name="wind_speed_kmh" type="number" min="0" max="300" step="0.1" placeholder="12" required></label>
+          <label class="form-field form-full">Condition<select name="condition" required><option value="">Select a condition</option><option>Clear</option><option>Cloudy</option><option>Rain</option><option>Storm</option><option>Snow</option><option>Fog</option><option>Windy</option></select></label>
+        </div>
+        <div id="form-errors" class="form-errors" role="alert" hidden></div>
+        <div class="dialog-actions"><button class="button button-outline" type="button" id="cancel-dialog">Cancel</button><button class="button button-primary" type="submit" id="save-record">Save record</button></div>
+      </form>
+    </dialog>
+  </body>
+</html>
